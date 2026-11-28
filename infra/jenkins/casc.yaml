@@ -6,7 +6,7 @@ jenkins:
       allowsSignup: false
       users:
         - id: "admin"
-          password: "sqe-admin-2026"
+          password: "${JENKINS_ADMIN_PASSWORD}"
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false

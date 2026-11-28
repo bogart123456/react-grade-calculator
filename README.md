@@ -76,10 +76,12 @@ The app is then on http://localhost:5173.
 cd infra
 docker compose up -d db sonarqube
 # create the SonarQube token, then put it in infra/.env as SONAR_TOKEN=...
+# also put a GitHub token as GITHUB_TOKEN=... and choose an admin password as
+# JENKINS_ADMIN_PASSWORD=... in the same file
 docker compose up -d --build jenkins
 ```
 
-Jenkins: http://localhost:8080 (admin / sqe-admin-2026)
+Jenkins: http://localhost:8080 (user admin, password from `infra/.env`)
 SonarQube: http://localhost:9000
 
 The quality gate is named `SQE 80 percent coverage` and fails when overall coverage is below 80 percent.
