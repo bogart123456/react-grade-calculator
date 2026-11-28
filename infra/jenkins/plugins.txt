@@ -10,3 +10,4 @@ credentials-binding
 timestamper
 ws-cleanup
 antisamy-markup-formatter
+pipeline-graph-view

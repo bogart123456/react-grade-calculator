@@ -119,3 +119,25 @@ button:hover {
   font-weight: 700;
   color: #1d3f9c;
 }
+
+.history {
+  margin-top: 20px;
+  border-top: 1px solid #e2e7f0;
+  padding-top: 12px;
+}
+
+.history h2 {
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+  color: #55607a;
+}
+
+.history ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #3a4358;
+}
+
+.history li {
+  padding: 2px 0;
+}

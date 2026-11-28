@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App.jsx';
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
 
 async function fillScores({ quiz, exam, project }) {
   const user = userEvent.setup();
@@ -58,5 +62,26 @@ describe('App', () => {
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('spinbutton', { name: /quiz/i })).toHaveValue(null);
+  });
+
+  it('keeps a short history of the last results', async () => {
+    render(<App />);
+    const user = await fillScores({ quiz: 70, exam: 70, project: 70 });
+    await user.click(screen.getByRole('button', { name: /compute grade/i }));
+
+    expect(screen.getByRole('heading', { name: /recent results/i })).toBeInTheDocument();
+    expect(screen.getByText('70 - C')).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem('grade-history'))).toHaveLength(1);
+  });
+
+  it('removes the stored history when the form is cleared', async () => {
+    render(<App />);
+    const user = await fillScores({ quiz: 80, exam: 80, project: 80 });
+    await user.click(screen.getByRole('button', { name: /compute grade/i }));
+
+    await user.click(screen.getByRole('button', { name: /clear/i }));
+
+    expect(screen.queryByRole('heading', { name: /recent results/i })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('grade-history')).toBeNull();
   });
 });

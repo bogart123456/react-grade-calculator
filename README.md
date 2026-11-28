@@ -12,7 +12,7 @@ The app calculates a final grade from three weighted scores.
 | Exam      | 50%    |
 | Project   | 20%    |
 
-It shows the weighted score and the letter grade (A, B, C, D, F) and rejects scores that are missing, not numeric, or outside 0 to 100.
+It shows the weighted score and the letter grade (A, B, C, D, F), keeps the last five results in browser storage, and rejects scores that are missing, not numeric, or outside 0 to 100.
 
 Source: `src/grade.js` holds the calculation, `src/App.jsx` holds the screen, and the tests are next to them.
 

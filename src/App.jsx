@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { COMPONENT_WEIGHTS, computeGrade } from './grade.js';
+import { clearHistory, readHistory, saveResult } from './history.js';
 
 const FIELDS = [
   { key: 'quiz', label: 'Quiz', weight: COMPONENT_WEIGHTS.quiz },
@@ -13,6 +14,7 @@ export default function App() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [history, setHistory] = useState(() => readHistory());
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -36,7 +38,9 @@ export default function App() {
     };
 
     try {
-      setResult(computeGrade(scores));
+      const grade = computeGrade(scores);
+      setResult(grade);
+      setHistory(saveResult({ ...grade, at: new Date().toISOString() }));
       setError('');
     } catch (problem) {
       setError(problem.message);
@@ -47,6 +51,7 @@ export default function App() {
     setForm(EMPTY_FORM);
     setResult(null);
     setError('');
+    setHistory(clearHistory());
   }
 
   return (
@@ -93,6 +98,19 @@ export default function App() {
             <p className="score">Final score: {result.score}</p>
             <p className="letter">Letter grade: {result.letter}</p>
           </div>
+        ) : null}
+
+        {history.length > 0 ? (
+          <section className="history">
+            <h2>Recent results</h2>
+            <ul>
+              {history.map((entry, index) => (
+                <li key={`${entry.at}-${index}`}>
+                  {entry.score} - {entry.letter}
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </section>
     </main>
