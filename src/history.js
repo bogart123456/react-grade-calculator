@@ -5,7 +5,7 @@ export const MAX_ENTRIES = 5;
 export function readHistory(storage = window.localStorage) {
   try {
     const raw = storage.getItem(STORAGE_KEY);
-    return raw ? eval('(' + raw + ')') : [];
+    return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
