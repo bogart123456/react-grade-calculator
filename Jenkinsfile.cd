@@ -1,0 +1,114 @@
+pipeline {
+  agent any
+
+  parameters {
+    string(
+      name: 'CI_BUILD_NUMBER',
+      defaultValue: '',
+      description: 'Build number of the main branch CI job whose archived artifact will be deployed.'
+    )
+    choice(
+      name: 'ENVIRONMENT',
+      choices: ['DEV', 'TEST', 'ACC', 'PROD'],
+      description: 'Target environment. Each environment runs its own container and port.'
+    )
+  }
+
+  options {
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+    disableConcurrentBuilds()
+  }
+
+  stages {
+    stage('Select artifact') {
+      steps {
+        script {
+          if (!params.CI_BUILD_NUMBER?.trim()) {
+            error 'CI_BUILD_NUMBER is required. Use the main branch CI build number, for example 12.'
+          }
+
+          def ports = [DEV: '8081', TEST: '8082', ACC: '8083', PROD: '8084']
+          env.HOST_PORT = ports[params.ENVIRONMENT]
+          env.APP_NAME = "react-app-${params.ENVIRONMENT.toLowerCase()}"
+          env.IMAGE_TAG = "${env.APP_NAME}:ci-${params.CI_BUILD_NUMBER}"
+
+          echo "Selected CI build ${params.CI_BUILD_NUMBER} for the ${params.ENVIRONMENT} environment."
+          echo "Container ${env.APP_NAME} will listen on host port ${env.HOST_PORT}."
+        }
+
+        copyArtifacts(
+          projectName: 'react-app/main',
+          selector: specific("${params.CI_BUILD_NUMBER}"),
+          filter: 'react-app-*.tar.gz',
+          flatten: true,
+          fingerprintArtifacts: true
+        )
+      }
+    }
+
+    stage('Inspect artifact') {
+      steps {
+        sh '''
+          set -e
+          ls -lh react-app-*.tar.gz
+          tar -tzf react-app-*.tar.gz
+        '''
+      }
+    }
+
+    stage('Build image from artifact') {
+      steps {
+        sh '''
+          set -e
+          rm -rf deploy
+          mkdir -p deploy
+          tar -xzf react-app-*.tar.gz -C deploy
+          docker build -t "${IMAGE_TAG}" deploy
+        '''
+      }
+    }
+
+    stage('Deploy container') {
+      steps {
+        sh '''
+          set -e
+          docker rm -f "${APP_NAME}" >/dev/null 2>&1 || true
+          docker run -d \
+            --name "${APP_NAME}" \
+            --restart unless-stopped \
+            -p "${HOST_PORT}:80" \
+            "${IMAGE_TAG}"
+          docker ps --filter "name=${APP_NAME}"
+        '''
+      }
+    }
+
+    stage('Verify') {
+      steps {
+        sh '''
+          set -e
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS "http://localhost:${HOST_PORT}/health" >/dev/null; then
+              echo "Application responded on http://localhost:${HOST_PORT} (CI build ${CI_BUILD_NUMBER}, ${ENVIRONMENT})."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application did not respond. Container logs:"
+          docker logs "${APP_NAME}" || true
+          exit 1
+        '''
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "Deployed CI build ${params.CI_BUILD_NUMBER} to ${params.ENVIRONMENT} at http://localhost:${env.HOST_PORT}."
+    }
+    failure {
+      echo "Deployment of CI build ${params.CI_BUILD_NUMBER} to ${params.ENVIRONMENT} failed."
+    }
+  }
+}

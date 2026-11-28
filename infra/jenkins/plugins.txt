@@ -1,0 +1,12 @@
+workflow-aggregator
+pipeline-stage-view
+git
+github
+github-branch-source
+sonar
+copyartifact
+configuration-as-code
+credentials-binding
+timestamper
+ws-cleanup
+antisamy-markup-formatter

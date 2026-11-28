@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.tar.gz
+.env
+infra/.env
+infra/jenkins_home/
+*.log
