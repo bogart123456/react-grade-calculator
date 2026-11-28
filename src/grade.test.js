@@ -45,12 +45,18 @@ describe('computeWeightedScore', () => {
 
 describe('letterGrade', () => {
   it('maps each range to its letter', () => {
+    expect(letterGrade(98)).toBe('A');
     expect(letterGrade(95)).toBe('A');
-    expect(letterGrade(90)).toBe('A');
+    expect(letterGrade(90)).toBe('B');
     expect(letterGrade(85)).toBe('B');
     expect(letterGrade(75)).toBe('C');
     expect(letterGrade(65)).toBe('D');
     expect(letterGrade(59)).toBe('F');
+  });
+
+  it('treats the A boundary of 95 correctly', () => {
+    expect(letterGrade(95)).toBe('A');
+    expect(letterGrade(94.99)).toBe('B');
   });
 
   it('treats the pass boundary of 60 as a D, not an F', () => {
@@ -66,7 +72,7 @@ describe('letterGrade', () => {
 
 describe('computeGrade', () => {
   it('returns the score and letter together for a typical case', () => {
-    expect(computeGrade({ quiz: 90, exam: 90, project: 90 })).toEqual({ score: 90, letter: 'A' });
+    expect(computeGrade({ quiz: 95, exam: 95, project: 95 })).toEqual({ score: 95, letter: 'A' });
   });
 
   it('rounds to two decimals before choosing the letter', () => {
