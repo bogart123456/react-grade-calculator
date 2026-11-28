@@ -36,7 +36,7 @@ export function computeWeightedScore(scores) {
 }
 
 export function letterGrade(score) {
-  if (score >= 90) {
+  if (score >= 95) {
     return 'A';
   }
   if (score >= 80) {
