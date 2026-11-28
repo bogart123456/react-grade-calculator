@@ -89,8 +89,9 @@ pipeline {
         sh '''
           set -e
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fsS "http://localhost:${HOST_PORT}/health" >/dev/null; then
-              echo "Application responded on http://localhost:${HOST_PORT} (CI build ${CI_BUILD_NUMBER}, ${ENVIRONMENT})."
+            if docker exec "${APP_NAME}" wget -qO- http://127.0.0.1/health >/dev/null; then
+              echo "Application responded inside ${APP_NAME}."
+              echo "Open http://localhost:${HOST_PORT} in the browser (CI build ${CI_BUILD_NUMBER}, ${ENVIRONMENT})."
               exit 0
             fi
             sleep 2
