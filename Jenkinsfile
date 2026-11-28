@@ -49,8 +49,36 @@ pipeline {
     stage('Quality Gate') {
       when { beforeAgent true; branch 'main' }
       steps {
-        timeout(time: 5, unit: 'MINUTES') {
-          waitForQualityGate abortPipeline: true
+        withSonarQubeEnv('sonarqube') {
+          sh '''
+            set -euo pipefail
+            TASK_ID=$(sed -n 's/^ceTaskId=//p' .scannerwork/report-task.txt)
+            echo "Analysis task: $TASK_ID"
+
+            for attempt in $(seq 1 60); do
+              TASK_STATUS=$(curl -fsS -u "$SONAR_AUTH_TOKEN:" "$SONAR_HOST_URL/api/ce/task?id=$TASK_ID" | jq -r '.task.status')
+              echo "attempt $attempt: analysis is $TASK_STATUS"
+              if [ "$TASK_STATUS" = "SUCCESS" ]; then
+                break
+              fi
+              if [ "$TASK_STATUS" = "FAILED" ] || [ "$TASK_STATUS" = "CANCELED" ]; then
+                echo "SonarQube analysis did not complete: $TASK_STATUS"
+                exit 1
+              fi
+              sleep 5
+            done
+
+            curl -fsS -u "$SONAR_AUTH_TOKEN:" "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=react-grade-calculator" -o gate.json
+            cat gate.json
+            jq -r '.projectStatus.conditions[] | "condition: \\(.status) | \\(.metricKey) | actual \\(.actualValue) | threshold \\(.errorThreshold)"' gate.json
+
+            GATE_STATUS=$(jq -r '.projectStatus.status' gate.json)
+            if [ "$GATE_STATUS" != "OK" ]; then
+              echo "QUALITY GATE FAILED: $GATE_STATUS"
+              exit 1
+            fi
+            echo "QUALITY GATE PASSED: $GATE_STATUS"
+          '''
         }
       }
     }
