@@ -5,6 +5,9 @@ pipeline {
     timestamps()
     buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '20'))
     disableConcurrentBuilds()
+  }
+
+  triggers {
     pollSCM('H/1 * * * *')
   }
 
