@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { COMPONENT_WEIGHTS, computeGrade } from './grade.js';
-import { clearHistory, readHistory, saveResult } from './history.js';
+import { averageScore, clearHistory, readHistory, saveResult } from './history.js';
 
 const FIELDS = [
   { key: 'quiz', label: 'Quiz', weight: COMPONENT_WEIGHTS.quiz },
@@ -103,6 +103,7 @@ export default function App() {
         {history.length > 0 ? (
           <section className="history">
             <h2>Recent results</h2>
+            <p className="average">Average: {averageScore(history)}</p>
             <ul>
               {history.map((entry, index) => (
                 <li key={`${entry.at}-${index}`}>

@@ -141,3 +141,9 @@ button:hover {
 .history li {
   padding: 2px 0;
 }
+
+.average {
+  margin: 0 0 8px;
+  color: #3a4358;
+}
+

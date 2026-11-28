@@ -21,3 +21,12 @@ export function clearHistory(storage = window.localStorage) {
   storage.removeItem(STORAGE_KEY);
   return [];
 }
+
+export function averageScore(entries) {
+  if (entries.length === 0) {
+    return 0;
+  }
+
+  let total = entries.reduce((sum, entry) => sum + entry.score, 0);
+  return Math.round((total / entries.length) * 100) / 100;
+}

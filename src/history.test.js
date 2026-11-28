@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_ENTRIES, clearHistory, readHistory, saveResult } from './history.js';
+import { MAX_ENTRIES, averageScore, clearHistory, readHistory, saveResult } from './history.js';
 
 function fakeStorage(initial = {}) {
   const data = { ...initial };
@@ -62,5 +62,15 @@ describe('clearHistory', () => {
 
     expect(clearHistory(storage)).toEqual([]);
     expect(storage.snapshot()['grade-history']).toBeUndefined();
+  });
+});
+
+describe('averageScore', () => {
+  it('returns zero when there are no entries', () => {
+    expect(averageScore([])).toBe(0);
+  });
+
+  it('averages the stored scores', () => {
+    expect(averageScore([{ score: 90 }, { score: 80 }, { score: 70 }])).toBe(80);
   });
 });
