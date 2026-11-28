@@ -1,6 +1,5 @@
 node_modules
 coverage
-dist
 .git
 *.tar.gz
 infra/.env
