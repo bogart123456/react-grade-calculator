@@ -37,6 +37,7 @@ services:
       - sonarqube
     environment:
       SONAR_TOKEN: ${SONAR_TOKEN}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
       JAVA_OPTS: >-
         -Djenkins.install.runSetupWizard=false
         -Djenkins.model.Jenkins.crumbIssuerProxyCompatibility=true

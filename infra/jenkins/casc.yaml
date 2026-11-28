@@ -1,8 +1,6 @@
 jenkins:
   systemMessage: "Software Quality Engineering final project. React CI/CD with Jenkins, SonarQube and Docker."
   numExecutors: 2
-  location:
-    url: "http://localhost:8080/"
   securityRealm:
     local:
       allowsSignup: false
@@ -12,9 +10,6 @@ jenkins:
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
-  crumbIssuer:
-    standard:
-      excludeClientIPFromCrumb: true
 
 credentials:
   system:
@@ -25,8 +20,16 @@ credentials:
               id: "sonar-token"
               secret: "${SONAR_TOKEN}"
               description: "SonarQube analysis token used by the main branch job"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-token"
+              username: "bogart123456"
+              password: "${GITHUB_TOKEN}"
+              description: "GitHub account token used to read the repository and branches"
 
 unclassified:
+  location:
+    url: "http://localhost:8080/"
   sonarGlobalConfiguration:
     installations:
       - name: "sonarqube"
