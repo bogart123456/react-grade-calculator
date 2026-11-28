@@ -24,24 +24,26 @@ pipeline {
     stage('Select artifact') {
       steps {
         script {
-          if (!params.CI_BUILD_NUMBER?.trim()) {
-            error 'CI_BUILD_NUMBER is required. Use the main branch CI build number, for example 12.'
+          def buildNumber = params.CI_BUILD_NUMBER?.trim()
+          if (!buildNumber || !buildNumber.isInteger() || buildNumber.toInteger() < 1) {
+            error 'CI_BUILD_NUMBER is required and must be a main branch CI build number, for example 15.'
           }
 
           def ports = [DEV: '8081', TEST: '8082', ACC: '8083', PROD: '8084']
           env.HOST_PORT = ports[params.ENVIRONMENT]
           env.APP_NAME = "react-app-${params.ENVIRONMENT.toLowerCase()}"
-          env.IMAGE_TAG = "${env.APP_NAME}:ci-${params.CI_BUILD_NUMBER}"
-          env.ARTIFACT = "react-app-${params.CI_BUILD_NUMBER}.tar.gz"
+          env.IMAGE_TAG = "${env.APP_NAME}:ci-${buildNumber}"
+          env.ARTIFACT = "react-app-${buildNumber}.tar.gz"
+          env.CI_BUILD = buildNumber
 
-          echo "Selected CI build ${params.CI_BUILD_NUMBER} for the ${params.ENVIRONMENT} environment."
+          echo "Selected CI build ${buildNumber} for the ${params.ENVIRONMENT} environment."
           echo "Artifact ${env.ARTIFACT} will be deployed in container ${env.APP_NAME} on host port ${env.HOST_PORT}."
         }
 
         copyArtifacts(
           projectName: 'react-app/main',
-          selector: specific("${params.CI_BUILD_NUMBER}"),
-          filter: "react-app-${params.CI_BUILD_NUMBER}.tar.gz",
+          selector: specific("${env.CI_BUILD}"),
+          filter: "react-app-${env.CI_BUILD}.tar.gz",
           flatten: true,
           fingerprintArtifacts: true
         )

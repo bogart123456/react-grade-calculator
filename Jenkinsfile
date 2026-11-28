@@ -32,7 +32,7 @@ pipeline {
       }
       post {
         always {
-          archiveArtifacts artifacts: 'coverage/lcov.info', allowEmptyArchive: true
+          archiveArtifacts artifacts: 'coverage/lcov.info'
         }
       }
     }
@@ -55,6 +55,7 @@ pipeline {
             TASK_ID=$(sed -n 's/^ceTaskId=//p' .scannerwork/report-task.txt)
             echo "Analysis task: $TASK_ID"
 
+            TASK_STATUS=PENDING
             for attempt in $(seq 1 60); do
               TASK_STATUS=$(curl -fsS -u "$SONAR_AUTH_TOKEN:" "$SONAR_HOST_URL/api/ce/task?id=$TASK_ID" | jq -r '.task.status')
               echo "attempt $attempt: analysis is $TASK_STATUS"
@@ -67,6 +68,11 @@ pipeline {
               fi
               sleep 5
             done
+
+            if [ "$TASK_STATUS" != "SUCCESS" ]; then
+              echo "SonarQube analysis did not finish in time: $TASK_STATUS"
+              exit 1
+            fi
 
             curl -fsS -u "$SONAR_AUTH_TOKEN:" "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=react-grade-calculator" -o gate.json
             cat gate.json
