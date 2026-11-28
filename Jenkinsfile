@@ -95,10 +95,11 @@ pipeline {
       steps {
         sh '''
           set -e
+          rm -f react-app-*.tar.gz
           tar -czf "react-app-${BUILD_NUMBER}.tar.gz" dist nginx.conf Dockerfile
           ls -lh "react-app-${BUILD_NUMBER}.tar.gz"
         '''
-        archiveArtifacts artifacts: 'react-app-*.tar.gz', fingerprint: true
+        archiveArtifacts artifacts: "react-app-${BUILD_NUMBER}.tar.gz", fingerprint: true
       }
     }
   }

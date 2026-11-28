@@ -32,15 +32,16 @@ pipeline {
           env.HOST_PORT = ports[params.ENVIRONMENT]
           env.APP_NAME = "react-app-${params.ENVIRONMENT.toLowerCase()}"
           env.IMAGE_TAG = "${env.APP_NAME}:ci-${params.CI_BUILD_NUMBER}"
+          env.ARTIFACT = "react-app-${params.CI_BUILD_NUMBER}.tar.gz"
 
           echo "Selected CI build ${params.CI_BUILD_NUMBER} for the ${params.ENVIRONMENT} environment."
-          echo "Container ${env.APP_NAME} will listen on host port ${env.HOST_PORT}."
+          echo "Artifact ${env.ARTIFACT} will be deployed in container ${env.APP_NAME} on host port ${env.HOST_PORT}."
         }
 
         copyArtifacts(
           projectName: 'react-app/main',
           selector: specific("${params.CI_BUILD_NUMBER}"),
-          filter: 'react-app-*.tar.gz',
+          filter: "react-app-${params.CI_BUILD_NUMBER}.tar.gz",
           flatten: true,
           fingerprintArtifacts: true
         )
@@ -51,8 +52,8 @@ pipeline {
       steps {
         sh '''
           set -e
-          ls -lh react-app-*.tar.gz
-          tar -tzf react-app-*.tar.gz
+          ls -lh "${ARTIFACT}"
+          tar -tzf "${ARTIFACT}"
         '''
       }
     }
@@ -63,7 +64,7 @@ pipeline {
           set -e
           rm -rf deploy
           mkdir -p deploy
-          tar -xzf react-app-*.tar.gz -C deploy
+          tar -xzf "${ARTIFACT}" -C deploy
           docker build -t "${IMAGE_TAG}" deploy
         '''
       }
