@@ -7,7 +7,7 @@ ARG DOCKER_CLI_VERSION=27.5.1
 ARG SONAR_SCANNER_VERSION=7.2.0.5079
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates xz-utils unzip git \
+    && apt-get install -y --no-install-recommends curl ca-certificates xz-utils unzip git jq \
     && rm -rf /var/lib/apt/lists/*
 
 # Node.js for npm ci, npm test, coverage and the production build.
